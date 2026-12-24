@@ -1,1 +1,264 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghid & Calculator Sudură Baterii + BMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .print-card { background: #fff !important; color: #111 !important; border: 1px solid #ccc !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b1020] text-slate-100 antialiased">
+  <div class="mx-auto max-w-4xl px-4 py-6">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500 font-bold text-slate-950">⚡</span>
+          <h1 class="text-xl font-bold text-white">Ghid & Calculator Sudură Baterii</h1>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">
+          Configurare pachete Li-Ion / LiFePO4 • Presetări orientative AWithZ UF20B • Triaj BMS
+        </p>
+      </div>
+      <div class="no-print flex gap-2">
+        <button id="btn-reset" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800">
+          Resetează
+        </button>
+        <button onclick="window.print()" type="button" class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400">
+          🖨️ Printează fișa (A4)
+        </button>
+      </div>
+    </header>
 
+    <!-- 1. Configurație Pachet -->
+    <section class="print-card mt-6 rounded-2xl border border-slate-800 bg-[#111827] p-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">1. Configurație Pachet</h2>
+        <span id="pack-badge" class="rounded-lg bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-300">5S2P</span>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label class="text-xs text-slate-300">
+          Tipul celulei
+          <select id="cell-type" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white">
+            <option value="18650|3.6|4.2">18650 (Li-Ion 3.6V / 4.2V)</option>
+            <option value="21700|3.6|4.2">21700 (Li-Ion 3.6V / 4.2V)</option>
+            <option value="32650|3.2|3.65">32650 (LiFePO4 3.2V / 3.65V)</option>
+          </select>
+        </label>
+
+        <label class="text-xs text-slate-300">
+          Serie (S) — <span id="s-val" class="font-semibold text-sky-300">5S</span>
+          <input id="s-range" type="range" min="1" max="20" value="5" class="mt-2 w-full accent-sky-400" />
+        </label>
+
+        <label class="text-xs text-slate-300">
+          Paralel (P) — <span id="p-val" class="font-semibold text-amber-300">2P</span>
+          <input id="p-range" type="range" min="1" max="12" value="2" class="mt-2 w-full accent-amber-400" />
+        </label>
+      </div>
+
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+          <div class="text-[11px] text-slate-400">Tensiune nominală</div>
+          <div id="v-nom" class="mt-1 text-lg font-bold text-white">18.0V</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+          <div class="text-[11px] text-slate-400">Tensiune max încărcare</div>
+          <div id="v-max" class="mt-1 text-lg font-bold text-amber-300">21.0V</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+          <div class="text-[11px] text-slate-400">Bandă orientativă</div>
+          <div id="strip-rec" class="mt-1 text-sm font-semibold text-emerald-300">Nichel 0.15mm</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+          <div class="text-[11px] text-slate-400">Preset UF20B</div>
+          <div id="uf-rec" class="mt-1 text-sm font-semibold text-sky-300">Pulse 6–8 / 99°C</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Checklist Sudură -->
+    <section class="print-card mt-5 rounded-2xl border border-slate-800 bg-[#111827] p-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">2. Checklist Înainte de Sudură</h2>
+        <span id="check-count" class="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">0 / 4</span>
+      </div>
+      <div class="mt-3 space-y-2 text-sm text-slate-200">
+        <label class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+          <input type="checkbox" class="weld-chk h-4 w-4 rounded accent-amber-500" />
+          <span>Voltaj identic pe toate celulele (diferență max 0.02V–0.05V)</span>
+        </label>
+        <label class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+          <input type="checkbox" class="weld-chk h-4 w-4 rounded accent-amber-500" />
+          <span>Rezistență internă apropiată și fără celule încălzite/umflate</span>
+        </label>
+        <label class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+          <input type="checkbox" class="weld-chk h-4 w-4 rounded accent-amber-500" />
+          <span>Izolație pe bornele pozitive (inele / fishpaper) verificată</span>
+        </label>
+        <label class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+          <input type="checkbox" class="weld-chk h-4 w-4 rounded accent-amber-500" />
+          <span>Electrozii curați și presiune constantă pe bandă</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- 3. Deblocare & Diagnoză BMS -->
+    <section id="bms-unlock-tool" class="print-card mt-5 rounded-2xl border border-slate-800 bg-[#111827] p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="text-base font-semibold text-white">3. Deblocare & Diagnoză BMS</h2>
+          <p class="text-xs text-slate-400">Verificare rapidă înainte de orice reset sau impuls de trezire</p>
+        </div>
+        <span id="bms-badge" class="rounded-full bg-slate-800 px-3 py-1 text-xs font-medium text-slate-300">
+          Așteptare date
+        </span>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <label class="text-xs text-slate-300">
+          Chimie
+          <select id="bms-chem" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white">
+            <option value="liion">Li-Ion (4.2V/cel)</option>
+            <option value="lifepo4">LiFePO4 (3.65V/cel)</option>
+          </select>
+        </label>
+        <label class="text-xs text-slate-300">
+          Serie (S)
+          <input id="bms-s" type="number" min="1" max="30" value="5" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-slate-300">
+          V total (B+/B-)
+          <input id="bms-vpack" type="number" step="0.1" value="18.5" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-slate-300">
+          V borne (P+/P-)
+          <input id="bms-vport" type="number" step="0.1" value="0" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="text-xs text-slate-300">
+          V grup minim
+          <input id="bms-vmin" type="number" step="0.05" value="3.65" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+        </label>
+      </div>
+
+      <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label class="text-xs text-slate-300">
+          ΔV max între grupuri (V)
+          <input id="bms-dv" type="number" step="0.05" value="0.08" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+        </label>
+        <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs text-slate-200">
+          <input id="bms-fuse-ok" type="checkbox" checked class="h-4 w-4 rounded accent-amber-500" />
+          Siguranță / fuzibil intact
+        </label>
+        <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs text-slate-200">
+          <input id="bms-bal-ok" type="checkbox" checked class="h-4 w-4 rounded accent-amber-500" />
+          Fire balansare & lipituri OK
+        </label>
+      </div>
+
+      <div id="bms-verdict" class="mt-4 rounded-xl border border-sky-500/40 bg-sky-500/10 p-4 text-sm text-sky-100"></div>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <input id="bms-before" type="text" placeholder="Fișă: Înainte (ex. 0V la P+, 5S latch)" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+        <input id="bms-after" type="text" placeholder="Fișă: După (ex. reset OK, 20.8V)" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function updatePack() {
+      const [type, nomStr, maxStr] = document.getElementById("cell-type").value.split("|");
+      const s = Number(document.getElementById("s-range").value);
+      const p = Number(document.getElementById("p-range").value);
+      const vNom = (Number(nomStr) * s).toFixed(1);
+      const vMax = (Number(maxStr) * s).toFixed(1);
+
+      document.getElementById("pack-badge").textContent = `${s}S${p}P`;
+      document.getElementById("s-val").textContent = `${s}S`;
+      document.getElementById("p-val").textContent = `${p}P`;
+      document.getElementById("v-nom").textContent = `${vNom}V`;
+      document.getElementById("v-max").textContent = `${vMax}V`;
+      document.getElementById("strip-rec").textContent =
+        type === "32650" ? "Nichel 0.20mm / cupru" : p >= 3 ? "Nichel 0.15–0.20mm" : "Nichel 0.15mm";
+      document.getElementById("uf-rec").textContent =
+        p >= 3 ? "Pulse 8–10 / 99°C" : "Pulse 6–8 / 99°C";
+    }
+
+    function updateChecks() {
+      const chks = [...document.querySelectorAll(".weld-chk")];
+      const done = chks.filter((c) => c.checked).length;
+      document.getElementById("check-count").textContent = `${done} / ${chks.length}`;
+    }
+
+    function evalBms() {
+      const chem = document.getElementById("bms-chem").value;
+      const s = Math.max(1, Number(document.getElementById("bms-s").value) || 1);
+      const vPack = Number(document.getElementById("bms-vpack").value) || 0;
+      const vPort = Number(document.getElementById("bms-vport").value) || 0;
+      const vMin = Number(document.getElementById("bms-vmin").value) || 0;
+      const dV = Number(document.getElementById("bms-dv").value) || 0;
+      const fuseOk = document.getElementById("bms-fuse-ok").checked;
+      const balOk = document.getElementById("bms-bal-ok").checked;
+
+      const minSafeCell = chem === "lifepo4" ? 2.2 : 2.0;
+      const maxChargeV = ((chem === "lifepo4" ? 3.65 : 4.2) * s).toFixed(1);
+
+      const badge = document.getElementById("bms-badge");
+      const box = document.getElementById("bms-verdict");
+
+      let title = "Probabil BMS în protecție (latch)";
+      let detail = `Poți încerca deconectare completă / reset BMS. Dacă folosești sursă de laborator pentru wake, limitează la max ${maxChargeV}V și curent mic (0.1–0.5A).`;
+      let cls = "border-sky-500/40 bg-sky-500/10 text-sky-100";
+      let badgeText = "Reset / Wake";
+
+      if (!fuseOk || !balOk) {
+        title = "Oprește trezirea — defect hardware / balansare";
+        detail = "Refă mai întâi lipiturile/firele de balansare sau înlocuiește siguranța/fuzibilul ars.";
+        cls = "border-rose-500/50 bg-rose-500/15 text-rose-100";
+        badgeText = "Defect fizic";
+      } else if (vMin < minSafeCell || dV > 0.6) {
+        title = "BLOCAT — NU aplica trezire forțată";
+        detail = `Grup sub prag (${minSafeCell.toFixed(1)}V) sau ΔV mare (${dV.toFixed(2)}V). Risc de scurtcircuit intern / dendrite.`;
+        cls = "border-rose-500/50 bg-rose-500/15 text-rose-100";
+        badgeText = "Risc ridicat";
+      } else if (vPort > 1 && Math.abs(vPort - vPack) < 1.5) {
+        title = "Ieșirea pare activă";
+        detail = "Tensiunea la borne este apropiată de pachet. Verifică încărcătorul și echilibrarea.";
+        cls = "border-emerald-500/40 bg-emerald-500/10 text-emerald-100";
+        badgeText = "Activ";
+      }
+
+      badge.textContent = badgeText;
+      box.className = `mt-4 rounded-xl border p-4 text-sm ${cls}`;
+      box.innerHTML = `<div class="font-semibold">${title}</div><div class="mt-1 opacity-90">${detail}</div>`;
+    }
+
+    ["cell-type", "s-range", "p-range"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", updatePack)
+    );
+    document.querySelectorAll(".weld-chk").forEach((c) => c.addEventListener("change", updateChecks));
+    ["bms-chem", "bms-s", "bms-vpack", "bms-vport", "bms-vmin", "bms-dv", "bms-fuse-ok", "bms-bal-ok"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", evalBms)
+    );
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      document.getElementById("s-range").value = 5;
+      document.getElementById("p-range").value = 2;
+      document.querySelectorAll(".weld-chk").forEach((c) => (c.checked = false));
+      updatePack();
+      updateChecks();
+      evalBms();
+    });
+
+    updatePack();
+    updateChecks();
+    evalBms();
+  </script>
+</body>
+</html>
